@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b32">
+<title>Sree Ganesh Chit Fund</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--green:#123b32;--gold:#e6b84a;--bg:#f4f7f5;--ink:#1c2925;--muted:#65736d;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:var(--green);color:white;padding:20px 16px 18px}header h1{font-size:21px;margin:0 0 5px}header p{margin:0;color:#dce9e3;font-size:13px}
+main{max-width:900px;margin:auto;padding:16px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button,select,input{font:inherit;border-radius:9px;padding:11px;border:1px solid #ccd6d0;background:white}
+button{cursor:pointer;background:var(--green);color:white;border:0;font-weight:600}button.secondary{background:#e5eee9;color:var(--green)}button.danger{background:#a52a21}
+.card{background:white;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #102b2010}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.metric{background:#f0f6f2;border-radius:11px;padding:13px}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:20px;margin-top:7px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+input,select{width:100%}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #e8eeea}th{color:var(--muted)}
+.paid{color:#167344;font-weight:700}.pending{color:var(--red);font-weight:700}
+.hidden{display:none!important}.notice{font-size:12px;color:var(--muted);line-height:1.5}
+.tag{display:inline-block;background:#fff4d6;color:#775400;padding:5px 9px;border-radius:20px;font-size:12px}
+h2{font-size:17px;margin:0 0 12px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+footer{text-align:center;padding:22px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header><h1>🪔 SREE GANESH CHIT FUND</h1><p>Member account • Installments • Payment records</p></header>
+<main>
+<div class="toolbar">
+<button id="customerTab" class="secondary">Customer View</button>
+<button id="adminTab">Admin Panel</button>
+<button id="resetBtn" class="secondary">Reset Demo Data</button>
+</div>
+<section id="customerView">
+<div class="card">
+<h2>Member Account</h2>
+<label for="memberSelect">Select demo member</label><select id="memberSelect"></select>
+<p class="notice">Demo preview: in the live app, each member must securely sign in and see only their own account.</p>
+</div>
+<div id="memberDashboard"></div>
+</section>
+<section id="adminView" class="hidden">
+<div class="card">
+<div class="section-title"><h2>Admin Overview</h2><button id="exportBtn" class="secondary">Export CSV</button></div>
+<div class="grid" id="adminMetrics"></div>
+</div>
+<div class="card">
+<h2>Add Member</h2>
+<div class="row">
+<div><label>Member name</label><input id="newName" placeholder="Full name"></div>
+<div><label>Mobile number</label><input id="newMobile" inputmode="numeric" placeholder="10-digit mobile"></div>
+<div><label>Chitti value (₹)</label><input id="newValue" type="number" value="200000"></div>
+<div><label>Monthly installment (₹)</label><input id="newInstallment" type="number" value="5000"></div>
+<div><label>Total months</label><input id="newMonths" type="number" value="40"></div>
+<div><label>Due day (1–28)</label><input id="newDue" type="number" value="10" min="1" max="28"></div>
+</div><p><button id="addMemberBtn">Add Member</button></p>
+</div>
+<div class="card">
+<h2>Member Accounts</h2><div style="overflow-x:auto"><table><thead><tr><th>Member</th><th>Mobile</th><th>Paid</th><th>Pending</th><th>Collected</th><th>Action</th></tr></thead><tbody id="memberRows"></tbody></table></div>
+</div>
+<div class="card">
+<h2>Record Installment</h2>
+<div class="row">
+<div><label>Member</label><select id="payMember"></select></div>
+<div><label>Installment month</label><select id="payMonth"></select></div>
+<div><label>Amount received (₹)</label><input id="payAmount" type="number" value="5000"></div>
+<div><label>Payment date</label><input id="payDate" type="date"></div>
+</div><p><button id="recordPaymentBtn">Save Payment</button></p>
+<p class="notice">Only record a payment after you have verified receipt of funds. This demo stores data only in this browser.</p>
+</div>
+</section>
+<footer>Prototype version • Secure login, cloud database and payment gateway are not connected.</footer>
+</main>
+<script>
+const KEY='sgcf_demo_v1';
+const sample={members:[
+{id:1,name:'Ravi Kumar',mobile:'9000000001',value:200000,installment:5000,months:40,due:10,payments:[{month:1,amount:5000,date:'2026-01-10'},{month:2,amount:5000,date:'2026-02-10'},{month:3,amount:5000,date:'2026-03-10'}]},
+{id:2,name:'Lakshmi',mobile:'9000000002',value:200000,installment:5000,months:40,due:10,payments:[{month:1,amount:5000,date:'2026-01-10'},{month:2,amount:5000,date:'2026-02-11'}]}
+]};
+let data=JSON.parse(localStorage.getItem(KEY)||'null')||sample;
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+const rupee=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+function member(id){return data.members.find(m=>m.id===Number(id))}
+function render(){
+ const sel=document.getElementById('memberSelect'), old=sel.value;
+ sel.innerHTML=data.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
+ if(old&&member(old))sel.value=old;
+ const psel=document.getElementById('payMember'), oldp=psel.value;
+ psel.innerHTML=data.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
+ if(oldp&&member(oldp))psel.value=oldp;
+ const m=member(sel.value)||data.members[0];
+ document.getElementById('memberDashboard').innerHTML=m?dashboard(m):'<div class="card">No members added yet.</div>';
+ let total=0,paid=0,pending=0;
+ data.members.forEach(m=>{let count=m.payments.length;paid+=count;pending+=Math.max(0,m.months-count);total+=m.payments.reduce((s,p)=>s+Number(p.amount),0)});
+ document.getElementById('adminMetrics').innerHTML=[
+ ['Members',data.members.length],['Installments received',paid],['Installments pending',pending],['Total collection',rupee(total)]
+ ].map(x=>`<div class="metric"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join('');
+ document.getElementById('memberRows').innerHTML=data.members.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.mobile)}</td><td>${m.payments.length}</td><td>${Math.max(0,m.months-m.payments.length)}</td><td>${rupee(m.payments.reduce((s,p)=>s+Number(p.amount),0))}</td><td><button class="secondary" onclick="viewMember(${m.id})">View</button> <button class="danger" onclick="deleteMember(${m.id})">Delete</button></td></tr>`).join('');
+ const pm=member(psel.value)||data.members[0];const month=document.getElementById('payMonth');
+ month.innerHTML=pm?Array.from({length:pm.months},(_,i)=>`<option value="${i+1}">Month ${i+1}${pm.payments.some(p=>p.month===i+1)?' (Paid)':''}</option>`).join(''):'';
+}
+function dashboard(m){
+ const paid=m.payments.length, collected=m.payments.reduce((s,p)=>s+Number(p.amount),0), pending=Math.max(0,m.months-paid);
+ let rows=Array.from({length:m.months},(_,i)=>{let p=m.payments.find(x=>x.month===i+1);return `<tr><td>${i+1}</td><td>${rupee(p?p.amount:m.installment)}</td><td class="${p?'paid':'pending'}">${p?'PAID':'PENDING'}</td><td>${p?esc(p.date):'—'}</td></tr>`}).join('');
+ return `<div class="card"><span class="tag">Member account</span><h2 style="margin-top:10px">${esc(m.name)}</h2><div class="grid">
+ <div class="metric"><small>Chitti value</small><strong>${rupee(m.value)}</strong></div><div class="metric"><small>Monthly installment</small><strong>${rupee(m.installment)}</strong></div>
+ <div class="metric"><small>Paid installments</small><strong>${paid}</strong></div><div class="metric"><small>Remaining installments</small><strong>${pending}</strong></div>
+ <div class="metric"><small>Total paid</small><strong>${rupee(collected)}</strong></div><div class="metric"><small>Remaining scheduled amount</small><strong>${rupee(pending*m.installment)}</strong></div>
+ </div><p class="notice">Due day: ${m.due} of each month • Mobile: ${esc(m.mobile)}</p></div>
+ <div class="card"><h2>Installment History</h2><div style="overflow-x:auto"><table><thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Payment date</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function viewMember(id){document.getElementById('customerTab').click();document.getElementById('memberSelect').value=id;render()}
+function deleteMember(id){if(confirm('Delete this member and their demo records?')){data.members=data.members.filter(m=>m.id!==id);save()}}
+document.getElementById('customerTab').onclick=()=>{document.getElementById('customerView').classList.remove('hidden');document.getElementById('adminView').classList.add('hidden')};
+document.getElementById('adminTab').onclick=()=>{document.getElementById('adminView').classList.remove('hidden');document.getElementById('customerView').classList.add('hidden')};
+document.getElementById('memberSelect').onchange=render;
+document.getElementById('payMember').onchange=render;
+document.getElementById('addMemberBtn').onclick=()=>{
+ let name=document.getElementById('newName').value.trim(),mobile=document.getElementById('newMobile').value.trim(),value=+document.getElementById('newValue').value,installment=+document.getElementById('newInstallment').value,months=+document.getElementById('newMonths').value,due=+document.getElementById('newDue').value;
+ if(!name||!/^[0-9]{10}$/.test(mobile)||value<=0||installment<=0||months<=0||due<1||due>28){alert('Enter a name, valid 10-digit mobile and valid chitti details.');return}
+ data.members.push({id:Date.now(),name,mobile,value,installment,months,due,payments:[]});save();document.getElementById('newName').value='';document.getElementById('newMobile').value='';
+};
+document.getElementById('recordPaymentBtn').onclick=()=>{
+ let m=member(document.getElementById('payMember').value),month=+document.getElementById('payMonth').value,amount=+document.getElementById('payAmount').value,date=document.getElementById('payDate').value;
+ if(!m||!month||amount<=0||!date){alert('Select member, month, amount and date.');return}
+ if(m.payments.some(p=>p.month===month)){alert('This installment is already marked paid.');return}
+ m.payments.push({month,amount,date});m.payments.sort((a,b)=>a.month-b.month);save();alert('Payment record saved in this browser.');
+};
+document.getElementById('exportBtn').onclick=()=>{
+ let lines=[['Name','Mobile','Chitti value','Monthly installment','Months','Paid installments','Pending installments','Total paid'],...data.members.map(m=>[m.name,m.mobile,m.value,m.installment,m.months,m.payments.length,m.months-m.payments.length,m.payments.reduce((s,p)=>s+Number(p.amount),0)])];
+ let csv=lines.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='sree-ganesh-chitti-report.csv';a.click();
+};
+document.getElementById('resetBtn').onclick=()=>{if(confirm('Reset all local demo data?')){data=JSON.parse(JSON.stringify(sample));save()}};
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
