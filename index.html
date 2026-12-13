@@ -1,137 +1,172 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123b32"><title>SREE GANESH CHIT FUND</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b32">
+<title>SREE GANESH CHIT FUND</title>
 <style>
-:root{font-family:Arial,sans-serif;color:#1c2925;background:#f4f7f5}*{box-sizing:border-box}
-body{margin:0}header{background:#123b32;color:white;padding:18px 16px}header h1{font-size:21px;margin:0 0 5px}
-main{max-width:760px;margin:auto;padding:16px}.card{background:white;border:1px solid #d8e0dc;border-radius:12px;padding:16px;margin:12px 0}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f7f5;color:#1c2925}
+header{background:#123b32;color:white;padding:18px 16px}header h1{font-size:21px;margin:0 0 5px}
+main{max-width:760px;margin:auto;padding:16px}.card{background:white;border:1px solid #dce8e0;border-radius:12px;padding:16px;margin-bottom:14px}
 h2{font-size:18px;margin:0 0 12px}label{display:block;font-size:13px;margin:10px 0 5px}
-input,select,button{width:100%;padding:12px;border:1px solid #cbd5d0;border-radius:8px;font:inherit}
+input,select,button{width:100%;padding:12px;border:1px solid #cbd5d0;border-radius:8px;font-size:15px}
 button{background:#123b32;color:white;border:0;font-weight:bold;margin-top:12px;cursor:pointer}
 button.secondary{background:#e8efeb;color:#123b32}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.notice{font-size:13px;line-height:1.5;color:#52615a}.hidden{display:none!important}.metric{background:#f0f6f2;padding:12px;border-radius:8px;margin:8px 0}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 5px;border-bottom:1px solid #e2e8e4}
-#recaptcha-container{margin-top:10px}footer{text-align:center;color:#64736b;font-size:12px;padding:20px}
+.notice{font-size:13px;line-height:1.5;color:#52615a}.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 5px;border-bottom:1px solid #e1e8e3}
+.tablewrap{overflow-x:auto}footer{text-align:center;color:#64736b;font-size:12px;padding:20px}
+.stat{background:#edf5ef;padding:12px;border-radius:8px;margin:6px 0}.stat b{display:block;font-size:19px;margin-top:4px}
 </style>
 </head>
 <body>
-<header><h1>🙏 SREE GANESH CHIT FUND</h1><div>Member account • Installments • Payment records</div></header>
+<header><h1>🙏 SREE GANESH CHIT FUND</h1><div>Member account · Installments · Payment records</div></header>
 <main>
 <section id="login" class="card">
-<h2>Secure mobile login</h2>
-<p class="notice">Enter your mobile number with country code. We will send an OTP. Never share your OTP with anyone.</p>
-<label>Mobile number</label><input id="phone" type="tel" placeholder="+919876543210" autocomplete="tel">
-<div id="recaptcha-container"></div>
-<button id="sendOtp">Send OTP</button>
-<div id="otpArea" class="hidden"><label>Enter OTP</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit OTP"><button id="verifyOtp">Verify and login</button></div>
-<p id="loginMsg" class="notice"></p>
+<h2>Secure login</h2>
+<p class="notice">Sign in using the email address and password registered for your account.</p>
+<label>Email address</label><input id="email" type="email" autocomplete="username" placeholder="Enter your email">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password">
+<button id="loginBtn">Login</button>
+<p id="loginMsg" class="notice" aria-live="polite"></p>
 </section>
+
 <section id="app" class="hidden">
-<div class="card"><div class="row"><div><b id="who"></b><div class="notice" id="role"></div></div><button class="secondary" id="logout">Log out</button></div></div>
+<div class="card">
+<div class="row"><div><b id="who"></b><div class="notice" id="role"></div></div><div><button class="secondary" id="logoutBtn">Logout</button></div></div>
+</div>
+
 <section id="customerArea" class="card hidden">
 <h2>My account</h2><div id="customerSummary" class="notice">Loading account...</div>
-<h2 style="margin-top:18px">My payment history</h2><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Installment</th><th>Paid</th><th>Note</th></tr></thead><tbody id="myPayments"></tbody></table></div>
+<h2 style="margin-top:18px">My payment history</h2>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Installment</th><th>Amount</th><th>Receipt / Note</th></tr></thead><tbody id="myPayments"></tbody></table></div>
 </section>
+
 <section id="adminArea" class="hidden">
 <div class="card"><h2>Admin overview</h2><div id="adminSummary" class="notice">Loading...</div></div>
-<div class="card"><h2>Add member</h2>
-<label>Full name</label><input id="mName" placeholder="Member full name">
-<label>Mobile number (with +91)</label><input id="mPhone" placeholder="+919876543210">
-<div class="row"><div><label>Chit value (₹)</label><input id="mValue" type="number" value="200000"></div><div><label>Monthly installment (₹)</label><input id="mInstallment" type="number" value="5000"></div></div>
-<div class="row"><div><label>Total months</label><input id="mMonths" type="number" value="40"></div><div><label>Installment due day</label><input id="mDue" type="number" value="10" min="1" max="28"></div></div>
-<button id="addMember">Save member</button><p id="memberMsg" class="notice"></p></div>
+<div class="card"><h2>Add / update member</h2>
+<label>Member full name</label><input id="mName" placeholder="Member full name">
+<label>Member email (same email used for login)</label><input id="mEmail" type="email" placeholder="member@example.com">
+<div class="row">
+<div><label>Chit value (₹)</label><input id="mValue" type="number" value="200000"></div>
+<div><label>Monthly installment (₹)</label><input id="mMonthly" type="number" value="5000"></div>
+</div>
+<div class="row">
+<div><label>Total months</label><input id="mMonths" type="number" value="40"></div>
+<div><label>Installments paid</label><input id="mPaid" type="number" min="0" value="0"></div>
+</div>
+<button id="saveMember">Save member</button><p id="memberMsg" class="notice"></p>
+</div>
+
 <div class="card"><h2>Record payment</h2>
-<label>Member</label><select id="pMember"><option value="">Choose member</option></select>
-<div class="row"><div><label>Installment number</label><input id="pNo" type="number" min="1"></div><div><label>Amount received (₹)</label><input id="pAmount" type="number" value="5000"></div></div>
+<label>Member</label><select id="payMember"><option value="">Choose member</option></select>
+<div class="row">
+<div><label>Installment number</label><input id="pNo" type="number" min="1"></div>
+<div><label>Amount received (₹)</label><input id="pAmount" type="number" min="1"></div>
+</div>
 <label>Payment date</label><input id="pDate" type="date">
 <label>Receipt / note</label><input id="pNote" placeholder="Cash / UPI / receipt number">
-<button id="savePayment">Save payment</button><p id="paymentMsg" class="notice"></p></div>
-<div class="card"><h2>Members</h2><div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Mobile</th><th>Paid</th><th>Pending</th></tr></thead><tbody id="membersTable"></tbody></table></div></div>
+<button id="savePayment">Save payment</button><p id="paymentMsg" class="notice"></p>
+</div>
+
+<div class="card"><h2>Members</h2><div class="tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Paid</th><th>Pending</th></tr></thead><tbody id="membersTable"></tbody></table></div></div>
 </section>
 </section>
-</main><footer>Secure account access • SREE GANESH CHIT FUND</footer>
+</main>
+<footer>Secure account access · SREE GANESH CHIT FUND</footer>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const firebaseConfig = {
- apiKey: "AIzaSyDBXAAETwbwIYBTSqbXI9b9BX1GG0fQsmw",
- authDomain: "sree-ganesh-chitti.firebaseapp.com",
- projectId: "sree-ganesh-chitti",
- storageBucket: "sree-ganesh-chitti.firebasestorage.app",
- messagingSenderId: "368364643430",
- appId: "1:368364643430:web:38a61d4763dc7d5d5e79a7",
- measurementId: "G-0G2L2K9H8S"
+  apiKey: "AIzaSyDBXAAETwbwIYBTSqbXI9b9BX1GG0fQsmw",
+  authDomain: "sree-ganesh-chitti.firebaseapp.com",
+  projectId: "sree-ganesh-chitti",
+  storageBucket: "sree-ganesh-chitti.firebasestorage.app",
+  messagingSenderId: "368364643430",
+  appId: "1:368364643430:web:c6d8611a0761ec1b5e79a7",
+  measurementId: "G-D8627KG0CL"
 };
+// Admin UID supplied by the owner. Firestore rules use the same UID.
+const ADMIN_UID = "IqpsgCPMQoWSzpq0mQvI41skBqZ2";
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(), db=firebase.firestore();
-const ADMIN_PHONE="+916301082578";
-const $=id=>document.getElementById(id);
-let confirmation=null, currentUser=null, memberCache=[];
-const cleanPhone=p=>p.replace(/[^\d+]/g,"");
-const money=n=>"₹"+Number(n||0).toLocaleString("en-IN");
-function msg(id,s){$(id).textContent=s}
-window.recaptchaVerifier=new firebase.auth.RecaptchaVerifier("recaptcha-container",{size:"normal"});
-recaptchaVerifier.render();
-$("sendOtp").onclick=async()=>{
- const p=cleanPhone($("phone").value);
- if(!/^\+[1-9]\d{7,14}$/.test(p)){msg("loginMsg","Enter a valid number with country code, e.g. +919876543210.");return}
- try{confirmation=await auth.signInWithPhoneNumber(p,recaptchaVerifier);$("otpArea").classList.remove("hidden");msg("loginMsg","OTP sent. Check your SMS.");}
- catch(e){msg("loginMsg",e.message+" If SMS sign-in is not enabled or billing/limits apply, check Firebase Authentication settings.");}
+const auth = firebase.auth(), db = firebase.firestore();
+const $ = id => document.getElementById(id);
+const money = n => "₹" + Number(n||0).toLocaleString("en-IN");
+const safeId = email => email.trim().toLowerCase();
+
+$("loginBtn").onclick = async () => {
+  $("loginMsg").textContent = "Signing in...";
+  try { await auth.signInWithEmailAndPassword($("email").value.trim(), $("password").value); }
+  catch(e) { $("loginMsg").textContent = "Login failed: " + e.message; }
 };
-$("verifyOtp").onclick=async()=>{try{await confirmation.confirm($("otp").value.trim());msg("loginMsg","Login successful.");}catch(e){msg("loginMsg","OTP verification failed: "+e.message)}};
-$("logout").onclick=()=>auth.signOut();
-auth.onAuthStateChanged(async user=>{
- currentUser=user;
- $("login").classList.toggle("hidden",!!user);$("app").classList.toggle("hidden",!user);
- if(!user)return;
- const phone=user.phoneNumber;
- $("who").textContent=phone;$("role").textContent=phone===ADMIN_PHONE?"Administrator":"Member";
- $("adminArea").classList.toggle("hidden",phone!==ADMIN_PHONE);
- $("customerArea").classList.toggle("hidden",phone===ADMIN_PHONE);
- if(phone===ADMIN_PHONE) await loadAdmin(); else await loadCustomer(phone);
+$("logoutBtn").onclick = () => auth.signOut();
+
+auth.onAuthStateChanged(async user => {
+  $("login").classList.toggle("hidden", !!user);
+  $("app").classList.toggle("hidden", !user);
+  if (!user) return;
+  $("who").textContent = user.email || "Account";
+  const isAdmin = user.uid === ADMIN_UID;
+  $("role").textContent = isAdmin ? "Administrator" : "Member";
+  $("adminArea").classList.toggle("hidden", !isAdmin);
+  $("customerArea").classList.toggle("hidden", isAdmin);
+  if (isAdmin) await loadAdmin(); else await loadCustomer(user);
 });
-async function loadCustomer(phone){
- const snap=await db.collection("members").doc(phone).get();
- if(!snap.exists){$("customerSummary").textContent="Your account is not registered yet. Please contact the fund administrator.";return}
- const m=snap.data();
- const pays=await db.collection("payments").where("memberPhone","==",phone).orderBy("paymentDate","desc").get();
- let paid=0,rows="";
- pays.forEach(d=>{const p=d.data();paid+=Number(p.amount||0);rows+=`<tr><td>${p.paymentDate||""}</td><td>${p.installmentNo||""}</td><td>${money(p.amount)}</td><td>${escapeHtml(p.note||"")}</td></tr>`});
- const total=Number(m.monthlyInstallment||0)*Number(m.totalMonths||0);
- const remaining=Math.max(0,total-paid), installments=Math.max(0,Number(m.totalMonths||0)-pays.size);
- $("customerSummary").innerHTML=`<div class="metric"><b>${escapeHtml(m.name||"Member")}</b></div><div class="metric">Chit value: <b>${money(m.chitValue)}</b></div><div class="metric">Monthly installment: <b>${money(m.monthlyInstallment)}</b></div><div class="metric">Total paid: <b>${money(paid)}</b></div><div class="metric">Balance amount: <b>${money(remaining)}</b></div><div class="metric">Installments recorded: <b>${pays.size}</b> • Remaining by count: <b>${installments}</b></div>`;
- $("myPayments").innerHTML=rows||"<tr><td colspan='4'>No payments recorded yet.</td></tr>";
+
+async function loadCustomer(user) {
+  $("customerSummary").textContent = "Loading account...";
+  try {
+    const snap = await db.collection("members").doc(safeId(user.email)).get();
+    if (!snap.exists) { $("customerSummary").textContent = "Member record not found. Please contact the chit fund administrator."; return; }
+    const m = snap.data(), paid = Number(m.paidInstallments||0), months = Number(m.totalMonths||40);
+    $("customerSummary").innerHTML = `<div class="stat">Chit value<b>${money(m.chitValue)}</b></div><div class="stat">Monthly installment<b>${money(m.monthlyInstallment)}</b></div><div class="stat">Installments paid<b>${paid} / ${months}</b></div><div class="stat">Installments remaining<b>${Math.max(0,months-paid)}</b></div><div class="stat">Pending installment amount<b>${money(Math.max(0,months-paid)*Number(m.monthlyInstallment||0))}</b></div>`;
+    const ps = await db.collection("payments").where("memberEmail","==",safeId(user.email)).orderBy("paymentDate","desc").get();
+    $("myPayments").innerHTML = ps.empty ? '<tr><td colspan="4">No payments recorded yet.</td></tr>' : ps.docs.map(d=>{const p=d.data();return `<tr><td>${p.paymentDate||""}</td><td>${p.installmentNo||""}</td><td>${money(p.amount)}</td><td>${p.note||""}</td></tr>`}).join("");
+  } catch(e) { $("customerSummary").textContent = "Could not load account: " + e.message; }
 }
-async function loadAdmin(){
- const snap=await db.collection("members").get();memberCache=snap.docs.map(d=>({id:d.id,...d.data()}));
- let total=0,paidAll=0,rows="",opts='<option value="">Choose member</option>';
- for(const m of memberCache){
-  const ps=await db.collection("payments").where("memberPhone","==",m.id).get();
-  const paid=ps.docs.reduce((a,d)=>a+Number(d.data().amount||0),0);
-  const due=Number(m.monthlyInstallment||0)*Number(m.totalMonths||0)-paid;total+=Number(m.chitValue||0);paidAll+=paid;
-  rows+=`<tr><td>${escapeHtml(m.name||"")}</td><td>${escapeHtml(m.id)}</td><td>${money(paid)}</td><td>${money(Math.max(0,due))}</td></tr>`;
-  opts+=`<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${escapeHtml(m.id)})</option>`;
- }
- $("adminSummary").textContent=`Members: ${memberCache.length} • Chit value total: ${money(total)} • Payments received: ${money(paidAll)}`;
- $("membersTable").innerHTML=rows||"<tr><td colspan='4'>No members added.</td></tr>";$("pMember").innerHTML=opts;
+
+async function loadAdmin() {
+  try {
+    const snap = await db.collection("members").get();
+    let total=0, rows="", options='<option value="">Choose member</option>';
+    snap.forEach(d=>{const m=d.data(); const paid=Number(m.paidInstallments||0), months=Number(m.totalMonths||40); total++; rows+=`<tr><td>${m.fullName||""}</td><td>${m.email||d.id}</td><td>${paid}</td><td>${Math.max(0,months-paid)}</td></tr>`; options+=`<option value="${d.id}">${m.fullName||d.id}</option>`;});
+    $("adminSummary").textContent = "Total members: " + total;
+    $("membersTable").innerHTML = rows || '<tr><td colspan="4">No members added yet.</td></tr>';
+    $("payMember").innerHTML=options;
+  } catch(e) { $("adminSummary").textContent = "Could not load members: " + e.message; }
 }
-$("addMember").onclick=async()=>{
- try{const name=$("mName").value.trim(),phone=cleanPhone($("mPhone").value);
- if(!name||!/^\+[1-9]\d{7,14}$/.test(phone))throw Error("Enter member name and valid mobile number with country code.");
- await db.collection("members").doc(phone).set({name,phone,chitValue:Number($("mValue").value),monthlyInstallment:Number($("mInstallment").value),totalMonths:Number($("mMonths").value),dueDay:Number($("mDue").value),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
- msg("memberMsg","Member saved successfully.");await loadAdmin();
- }catch(e){msg("memberMsg",e.message)}
+
+$("saveMember").onclick = async () => {
+  const email=safeId($("mEmail").value), name=$("mName").value.trim();
+  if(!name || !email || !$("mValue").value || !$("mMonthly").value){$("memberMsg").textContent="Please enter name, email, chit value and monthly installment.";return;}
+  try {
+    await db.collection("members").doc(email).set({
+      fullName:name,email,chitValue:Number($("mValue").value),
+      monthlyInstallment:Number($("mMonthly").value),
+      totalMonths:Number($("mMonths").value||40),
+      paidInstallments:Number($("mPaid").value||0),
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    },{merge:true});
+    $("memberMsg").textContent="Member saved. Create this member's email/password login in Firebase Authentication before they sign in.";
+    await loadAdmin();
+  } catch(e) {$("memberMsg").textContent="Save failed: "+e.message;}
 };
-$("savePayment").onclick=async()=>{
- try{const phone=$("pMember").value,no=Number($("pNo").value),amount=Number($("pAmount").value),date=$("pDate").value;
- if(!phone||!no||amount<=0||!date)throw Error("Select member and enter installment number, amount and date.");
- await db.collection("payments").add({memberPhone:phone,installmentNo:no,amount,paymentDate:date,note:$("pNote").value.trim(),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
- msg("paymentMsg","Payment saved.");await loadAdmin();
- }catch(e){msg("paymentMsg",e.message)}
-};
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
 $("pDate").value=new Date().toISOString().slice(0,10);
-</script></body></html>
+$("savePayment").onclick = async () => {
+  const email=$("payMember").value, no=Number($("pNo").value), amount=Number($("pAmount").value);
+  if(!email || no<1 || amount<=0 || !$("pDate").value){$("paymentMsg").textContent="Enter member, installment number, amount and date.";return;}
+  try {
+    await db.collection("payments").add({memberEmail:email,installmentNo:no,amount,paymentDate:$("pDate").value,note:$("pNote").value.trim(),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    const ref=db.collection("members").doc(email), doc=await ref.get();
+    if(doc.exists) await ref.update({paidInstallments:firebase.firestore.FieldValue.increment(1),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    $("paymentMsg").textContent="Payment saved successfully.";
+    $("pNo").value="";$("pAmount").value="";$("pNote").value="";
+    await loadAdmin();
+  } catch(e) {$("paymentMsg").textContent="Payment save failed: "+e.message;}
+};
+</script>
+</body>
+</html>
